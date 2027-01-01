@@ -4,7 +4,7 @@
 
 # ---- Frontend ----
 # Base images pinned by digest (Dependabot keeps them fresh): a rebuild gives the same image
-FROM node:24-bookworm-slim@sha256:0e0ff40c39bc087845bfb27465a0df4ea419520094bc35842ff83dd8cbe6f9b6 AS web
+FROM node:24-bookworm-slim@sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202 AS web
 WORKDIR /src/web
 COPY web/package.json web/package-lock.json ./
 RUN npm ci --no-audit --no-fund
@@ -12,7 +12,7 @@ COPY web/ ./
 RUN npm run build
 
 # ---- Backend ----
-FROM mcr.microsoft.com/dotnet/sdk:10.0@sha256:fe0fd4e93bd2fbb47c883b7a6369e5c8d3db8bf01cdc5981f6ee35fbdf3ff4fb AS build
+FROM mcr.microsoft.com/dotnet/sdk:10.0@sha256:20ea3ff66cb468380b277c332b64cf816a385e44179a11f43fbd9385de4b0f60 AS build
 WORKDIR /src
 COPY global.json nuget.config Directory.Build.props Directory.Packages.props .editorconfig ./
 # The engine carries the default rules inside it (docs/RULESET.md)
@@ -27,7 +27,7 @@ COPY src/GameEvent.Web/ src/GameEvent.Web/
 RUN dotnet publish src/GameEvent.Web/GameEvent.Web.csproj -c Release --no-restore -o /app
 
 # ---- Runtime ----
-FROM mcr.microsoft.com/dotnet/aspnet:10.0@sha256:bfd912c83295ce66d4b706ebb8541b9f14259b0e76fbb88b2751f58ce2399d2e AS runtime
+FROM mcr.microsoft.com/dotnet/aspnet:10.0@sha256:482bca7e7729e4a3231f67968b91a9ae167943e8d9f1c9b3e8f4ec0216c3afeb AS runtime
 # The release tag (J4, D-201): the site reports it, a page that saw another one offers «Что нового». Without
 # --build-arg VERSION=<tag> it stays empty and the site reports its assembly's version (D-771)
 ARG VERSION=
